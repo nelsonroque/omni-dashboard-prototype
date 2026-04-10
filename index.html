@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OMNI Cognitive Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-900">
+
+<!-- Top Bar -->
+<div class="h-12 flex items-center justify-between px-6 bg-white border-b">
+  <div class="text-sm font-medium text-slate-600">OMNI ADRD Data Core · Cognitive Dynamics</div>
+</div>
+
+<div class="flex h-[calc(100vh-48px)]">
+
+  <!-- Sidebar -->
+  <aside class="w-72 border-r bg-white">
+    <div class="p-4 border-b">
+      <div class="text-sm font-medium">Participants</div>
+      <input id="participantSearch" type="text" placeholder="Search" class="mt-2 w-full rounded border px-2 py-1 text-sm" />
+    </div>
+    <div id="participantList" class="p-2 space-y-1 overflow-y-auto h-full"></div>
+  </aside>
+
+  <!-- Main -->
+  <main class="flex-1 p-6 overflow-y-auto max-w-5xl">
+
+    <!-- Header + Interpretation -->
+    <div class="mb-6 space-y-2">
+      <div id="selectedId" class="text-3xl font-semibold">P001</div>
+      <div id="selectedMeta" class="text-sm text-slate-500">Age 67 · Wave 3 · Female</div>
+      <div id="summary" class="text-sm bg-blue-50 border border-blue-200 rounded px-3 py-2">
+        Moderate learning within sessions, but below-average overall performance.
+      </div>
+    </div>
+
+    <!-- Panels (A–D) -->
+    <div class="grid grid-cols-2 gap-6">
+
+      <!-- A -->
+      <section class="bg-white border rounded-lg p-5 space-y-2">
+        <div class="flex justify-between items-center">
+          <div class="text-lg font-medium">A. Within-session learning</div>
+          <button onclick="exportSVG(this)" class="text-xs border px-2 py-1 rounded">Export</button>
+        </div>
+        <svg viewBox="0 0 400 220" class="w-full h-56">
+          <line x1="40" y1="180" x2="360" y2="180" stroke="#cbd5e1"/>
+          <line x1="40" y1="30" x2="40" y2="180" stroke="#cbd5e1"/>
+          <text x="170" y="205" font-size="12" fill="#64748b">Trials</text>
+          <text x="5" y="35" font-size="12" fill="#64748b">Better</text>
+          <text x="5" y="180" font-size="12" fill="#64748b">Worse</text>
+          <path id="withinBurstPath" d="" fill="none" stroke="#2563eb" stroke-width="3"/>
+        </svg>
+        <div class="text-sm text-slate-600">Improves during a session</div>
+      </section>
+
+      <!-- B -->
+      <section class="bg-white border rounded-lg p-5 space-y-2">
+        <div class="flex justify-between items-center">
+          <div class="text-lg font-medium">B. Between-session change</div>
+          <button onclick="exportSVG(this)" class="text-xs border px-2 py-1 rounded">Export</button>
+        </div>
+        <svg viewBox="0 0 400 220" class="w-full h-56">
+          <line x1="40" y1="180" x2="360" y2="180" stroke="#cbd5e1"/>
+          <line x1="40" y1="30" x2="40" y2="180" stroke="#cbd5e1"/>
+          <text x="160" y="205" font-size="12" fill="#64748b">Sessions</text>
+          <text x="5" y="35" font-size="12" fill="#64748b">Better</text>
+          <text x="5" y="180" font-size="12" fill="#64748b">Worse</text>
+          <path id="betweenBurstPath" d="" fill="none" stroke="#059669" stroke-width="3"/>
+        </svg>
+        <div class="text-sm text-slate-600">Change between sessions</div>
+      </section>
+
+      <!-- C -->
+      <section class="bg-white border rounded-lg p-5 space-y-2">
+        <div class="flex justify-between items-center">
+          <div class="text-lg font-medium">C. Long-term trajectory</div>
+          <button onclick="exportSVG(this)" class="text-xs border px-2 py-1 rounded">Export</button>
+        </div>
+        <svg viewBox="0 0 400 220" class="w-full h-56">
+          <line x1="40" y1="180" x2="360" y2="180" stroke="#cbd5e1"/>
+          <line x1="40" y1="30" x2="40" y2="180" stroke="#cbd5e1"/>
+          <text x="160" y="205" font-size="12" fill="#64748b">Time</text>
+          <text x="5" y="35" font-size="12" fill="#64748b">Better</text>
+          <text x="5" y="180" font-size="12" fill="#64748b">Worse</text>
+          <path id="longitudinalPath" d="" fill="none" stroke="#d97706" stroke-width="3"/>
+        </svg>
+        <div class="text-sm text-slate-600">Trend across visits</div>
+      </section>
+
+      <!-- D -->
+      <section class="bg-white border rounded-lg p-5 space-y-2">
+        <div class="flex justify-between items-center">
+          <div class="text-lg font-medium">D. Compared to others</div>
+          <button onclick="exportSVG(this)" class="text-xs border px-2 py-1 rounded">Export</button>
+        </div>
+        <svg viewBox="0 0 400 200" class="w-full h-48">
+          <line x1="40" y1="160" x2="360" y2="160" stroke="#cbd5e1"/>
+          <text x="40" y="180" font-size="12" fill="#64748b">Lower</text>
+          <text x="300" y="180" font-size="12" fill="#64748b">Higher</text>
+          <path d="M40 160 C120 40, 220 40, 300 160" fill="rgba(59,130,246,0.2)" stroke="#3b82f6" stroke-width="2"/>
+          <line id="densityMarker" x1="200" y1="30" x2="200" y2="160" stroke="#dc2626" stroke-width="3"/>
+          <text x="210" y="35" font-size="12" fill="#dc2626">You</text>
+        </svg>
+        <div id="percentileBadge" class="text-sm text-red-600">Below average</div>
+      </section>
+
+    </div>
+
+    <!-- Metrics with density context -->
+    <section class="grid grid-cols-3 gap-4 mt-6">
+
+      <!-- Learning -->
+      <div class="bg-white border rounded-lg p-4 space-y-2">
+        <div class="text-sm font-medium">Learning</div>
+        <div id="metricLearning" class="text-2xl font-semibold">+0.42</div>
+        <div class="text-xs text-slate-500">Higher = learns faster</div>
+
+        <!-- density -->
+        <svg viewBox="0 0 200 80" class="w-full h-16">
+          <path d="M10 70 C40 20, 80 20, 110 40 C140 60, 160 65, 190 70" fill="rgba(59,130,246,0.2)" stroke="#3b82f6" stroke-width="1.5"/>
+          <line id="learningMarker" x1="110" y1="10" x2="110" y2="70" stroke="#dc2626" stroke-width="2"/>
+          <text x="115" y="15" font-size="9" fill="#dc2626">you</text>
+        </svg>
+        <div id="learningCompare" class="text-xs text-slate-600">About average</div>
+      </div>
+
+      <!-- Forgetting -->
+      <div class="bg-white border rounded-lg p-4 space-y-2">
+        <div class="text-sm font-medium">Forgetting</div>
+        <div id="metricForgetting" class="text-2xl font-semibold">-0.18</div>
+        <div class="text-xs text-slate-500">More negative = more loss</div>
+
+        <svg viewBox="0 0 200 80" class="w-full h-16">
+          <path d="M10 70 C40 50, 80 20, 110 25 C140 30, 160 50, 190 70" fill="rgba(16,185,129,0.2)" stroke="#10b981" stroke-width="1.5"/>
+          <line id="forgettingMarker" x1="80" y1="10" x2="80" y2="70" stroke="#dc2626" stroke-width="2"/>
+          <text x="85" y="15" font-size="9" fill="#dc2626">you</text>
+        </svg>
+        <div id="forgettingCompare" class="text-xs text-slate-600">Worse than average</div>
+      </div>
+
+      <!-- Peak -->
+      <div class="bg-white border rounded-lg p-4 space-y-2">
+        <div class="text-sm font-medium">Peak level</div>
+        <div id="metricAsymptote" class="text-2xl font-semibold">0.76</div>
+        <div class="text-xs text-slate-500">Best level reached</div>
+
+        <svg viewBox="0 0 200 80" class="w-full h-16">
+          <path d="M10 70 C40 40, 80 20, 110 20 C140 20, 160 40, 190 70" fill="rgba(251,191,36,0.2)" stroke="#f59e0b" stroke-width="1.5"/>
+          <line id="peakMarker" x1="140" y1="10" x2="140" y2="70" stroke="#dc2626" stroke-width="2"/>
+          <text x="145" y="15" font-size="9" fill="#dc2626">you</text>
+        </svg>
+        <div id="peakCompare" class="text-xs text-slate-600">Above average</div>
+      </div>
+
+    </section>
+
+  </main>
+</div>
+
+<script>
+function exportSVG(btn){
+  const svg = btn.parentElement.nextElementSibling;
+  const serializer = new XMLSerializer();
+  const source = serializer.serializeToString(svg);
+  const blob = new Blob([source], {type:'image/svg+xml'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'figure.svg';
+  a.click();
+}
+
+const participants=[
+{id:'P001',age:67,wave:3,sex:'Female',within:'M40 160 C120 100,200 70,360 40',between:'M40 80 L360 140',long:'M40 160 C200 80,280 80,360 150',marker:200,p:'Below average',l:'+0.42',f:'-0.18',a:'0.76',summary:'Moderate learning, but below-average overall.'},
+{id:'P002',age:71,wave:2,sex:'Male',within:'M40 150 C120 120,200 100,360 80',between:'M40 100 L360 150',long:'M40 140 C200 120,280 130,360 140',marker:140,p:'Low',l:'+0.19',f:'-0.31',a:'0.58',summary:'Slow learning with high forgetting.'},
+{id:'P003',age:64,wave:4,sex:'Female',within:'M40 170 C120 110,200 70,360 30',between:'M40 70 L360 100',long:'M40 160 C200 60,280 70,360 100',marker:260,p:'Above average',l:'+0.57',f:'-0.09',a:'0.89',summary:'Strong learning and above-average performance.'}
+];
+let selected='P001';
+function renderList(){
+const el=document.getElementById('participantList');
+el.innerHTML=participants.map(p=>`<div onclick="selectP('${p.id}')" class="p-2 rounded cursor-pointer ${p.id===selected?'bg-blue-50':'hover:bg-slate-50'}">${p.id}</div>`).join('');}
+function selectP(id){selected=id;update();renderList();}
+function update(){
+const p=participants.find(x=>x.id===selected);
+document.getElementById('selectedId').textContent=p.id;
+document.getElementById('selectedMeta').textContent=`Age ${p.age} · Wave ${p.wave} · ${p.sex}`;
+document.getElementById('summary').textContent=p.summary;
+document.getElementById('withinBurstPath').setAttribute('d',p.within);
+document.getElementById('betweenBurstPath').setAttribute('d',p.between);
+document.getElementById('longitudinalPath').setAttribute('d',p.long);
+document.getElementById('densityMarker').setAttribute('x1',p.marker);
+document.getElementById('densityMarker').setAttribute('x2',p.marker);
+document.getElementById('percentileBadge').textContent=p.p;
+document.getElementById('metricLearning').textContent=p.l;
+document.getElementById('metricForgetting').textContent=p.f;
+document.getElementById('metricAsymptote').textContent=p.a;}
+renderList();update();
+</script>
+
+</body>
+</html>
